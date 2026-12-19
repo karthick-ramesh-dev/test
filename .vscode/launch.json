@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Employee API (HTTP)",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/Employee.Api/Employee.Api.csproj",
+      "launchProfileName": "http"
+    },
+    {
+      "name": "Employee API (HTTPS)",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/Employee.Api/Employee.Api.csproj",
+      "launchProfileName": "https"
+    }
+  ]
+}
