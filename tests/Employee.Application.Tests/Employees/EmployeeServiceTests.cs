@@ -18,7 +18,7 @@ public sealed class EmployeeServiceTests
         var employees = await service.GetAllAsync(CancellationToken.None);
 
         var employee = Assert.Single(employees);
-        Assert.Equal("Jordan", employee.FirstName);
+        Assert.Equal("Jordanss", employee.FirstName);
         Assert.Equal("jordan@example.com", employee.Email);
     }
 
