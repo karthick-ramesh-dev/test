@@ -57,3 +57,6 @@ TestResult.xml
 nunit-*.xml
 
 .idea
+
+# Local employee API database
+**/employees.db*
