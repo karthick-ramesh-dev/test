@@ -1,0 +1,44 @@
+@baseUrl = http://localhost:5183
+
+### List employees
+GET {{baseUrl}}/api/employees
+Accept: application/json
+
+###
+
+### Get an employee
+GET {{baseUrl}}/api/employees/1
+Accept: application/json
+
+###
+
+### Create an employee
+POST {{baseUrl}}/api/employees
+Content-Type: application/json
+
+{
+  "firstName": "Jordan",
+  "lastName": "Lee",
+  "email": "jordan.lee@example.com",
+  "department": "Engineering",
+  "hireDate": "2024-01-15T00:00:00Z"
+}
+
+###
+
+### Update an employee
+PUT {{baseUrl}}/api/employees/1
+Content-Type: application/json
+
+{
+  "firstName": "Jordan",
+  "lastName": "Lee",
+  "email": "jordan.lee@example.com",
+  "department": "Platform Engineering",
+  "hireDate": "2024-01-15T00:00:00Z"
+}
+
+###
+
+### Delete an employee
+DELETE {{baseUrl}}/api/employees/1
