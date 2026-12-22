@@ -2,7 +2,9 @@ using EmployeeEntity = Employee.Domain.Entities.Employee;
 
 namespace Employee.Application.Employees;
 
-public sealed class EmployeeService(IEmployeeRepository repository) : IEmployeeService
+public sealed class EmployeeService(
+    IEmployeeRepository repository,
+    IEmployeeWelcomeJobQueue welcomeJobQueue) : IEmployeeService
 {
     public async Task<IReadOnlyList<EmployeeResponse>> GetAllAsync(
         CancellationToken cancellationToken)
@@ -34,6 +36,7 @@ public sealed class EmployeeService(IEmployeeRepository repository) : IEmployeeS
             request.HireDate);
 
         await repository.AddAsync(employee, cancellationToken);
+        welcomeJobQueue.Enqueue(new EmployeeWelcomeJob(employee.FirstName, employee.Email));
         return ToResponse(employee);
     }
 

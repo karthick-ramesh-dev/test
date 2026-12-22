@@ -13,7 +13,7 @@ public sealed class EmployeeServiceTests
     {
         var repository = new FakeEmployeeRepository();
         repository.Seed(new EmployeeEntity("Jordan", "Lee", "jordan@example.com", "Engineering", HireDate));
-        var service = new EmployeeService(repository);
+        var service = new EmployeeService(repository, new FakeEmployeeWelcomeJobQueue());
 
         var employees = await service.GetAllAsync(CancellationToken.None);
 
@@ -27,7 +27,7 @@ public sealed class EmployeeServiceTests
     {
         var repository = new FakeEmployeeRepository();
         repository.Seed(new EmployeeEntity("Jordan", "Lee", "jordan@example.com", "Engineering", HireDate));
-        var service = new EmployeeService(repository);
+        var service = new EmployeeService(repository, new FakeEmployeeWelcomeJobQueue());
 
         var employee = await service.GetByIdAsync(1, CancellationToken.None);
 
@@ -38,7 +38,7 @@ public sealed class EmployeeServiceTests
     [Fact]
     public async Task GetByIdAsync_ReturnsNullWhenMissing()
     {
-        var service = new EmployeeService(new FakeEmployeeRepository());
+        var service = new EmployeeService(new FakeEmployeeRepository(), new FakeEmployeeWelcomeJobQueue());
 
         var employee = await service.GetByIdAsync(42, CancellationToken.None);
 
@@ -49,13 +49,17 @@ public sealed class EmployeeServiceTests
     public async Task CreateAsync_AddsEmployeeAndReturnsResponse()
     {
         var repository = new FakeEmployeeRepository();
-        var service = new EmployeeService(repository);
+        var welcomeJobQueue = new FakeEmployeeWelcomeJobQueue();
+        var service = new EmployeeService(repository, welcomeJobQueue);
 
         var employee = await service.CreateAsync(CreateRequest(), CancellationToken.None);
 
         Assert.Equal("Jordan", employee.FirstName);
         Assert.Equal("jordan@example.com", employee.Email);
         Assert.Single(repository.Employees);
+        Assert.Equal(
+            new EmployeeWelcomeJob("Jordan", "jordan@example.com"),
+            Assert.Single(welcomeJobQueue.Jobs));
     }
 
     [Fact]
@@ -63,12 +67,14 @@ public sealed class EmployeeServiceTests
     {
         var repository = new FakeEmployeeRepository();
         repository.Seed(new EmployeeEntity("Alex", "Kim", "jordan@example.com", "Sales", HireDate));
-        var service = new EmployeeService(repository);
+        var welcomeJobQueue = new FakeEmployeeWelcomeJobQueue();
+        var service = new EmployeeService(repository, welcomeJobQueue);
 
         await Assert.ThrowsAsync<EmployeeEmailAlreadyExistsException>(
             () => service.CreateAsync(CreateRequest(), CancellationToken.None));
 
         Assert.Single(repository.Employees);
+        Assert.Empty(welcomeJobQueue.Jobs);
     }
 
     [Fact]
@@ -76,7 +82,7 @@ public sealed class EmployeeServiceTests
     {
         var repository = new FakeEmployeeRepository();
         repository.Seed(new EmployeeEntity("Jordan", "Lee", "jordan@example.com", "Engineering", HireDate));
-        var service = new EmployeeService(repository);
+        var service = new EmployeeService(repository, new FakeEmployeeWelcomeJobQueue());
         var request = new UpdateEmployeeRequest
         {
             FirstName = "Jordan",
@@ -96,7 +102,7 @@ public sealed class EmployeeServiceTests
     [Fact]
     public async Task UpdateAsync_ReturnsNullWhenEmployeeIsMissing()
     {
-        var service = new EmployeeService(new FakeEmployeeRepository());
+        var service = new EmployeeService(new FakeEmployeeRepository(), new FakeEmployeeWelcomeJobQueue());
 
         var result = await service.UpdateAsync(42, UpdateRequest(), CancellationToken.None);
 
@@ -109,7 +115,7 @@ public sealed class EmployeeServiceTests
         var repository = new FakeEmployeeRepository();
         repository.Seed(new EmployeeEntity("Jordan", "Lee", "jordan@example.com", "Engineering", HireDate));
         repository.Seed(new EmployeeEntity("Alex", "Kim", "alex@example.com", "Sales", HireDate));
-        var service = new EmployeeService(repository);
+        var service = new EmployeeService(repository, new FakeEmployeeWelcomeJobQueue());
 
         await Assert.ThrowsAsync<EmployeeEmailAlreadyExistsException>(
             () => service.UpdateAsync(
@@ -123,7 +129,7 @@ public sealed class EmployeeServiceTests
     {
         var repository = new FakeEmployeeRepository();
         repository.Seed(new EmployeeEntity("Jordan", "Lee", "jordan@example.com", "Engineering", HireDate));
-        var service = new EmployeeService(repository);
+        var service = new EmployeeService(repository, new FakeEmployeeWelcomeJobQueue());
 
         var deleted = await service.DeleteAsync(1, CancellationToken.None);
 
@@ -134,7 +140,7 @@ public sealed class EmployeeServiceTests
     [Fact]
     public async Task DeleteAsync_ReturnsFalseWhenEmployeeIsMissing()
     {
-        var service = new EmployeeService(new FakeEmployeeRepository());
+        var service = new EmployeeService(new FakeEmployeeRepository(), new FakeEmployeeWelcomeJobQueue());
 
         var deleted = await service.DeleteAsync(42, CancellationToken.None);
 
@@ -158,6 +164,13 @@ public sealed class EmployeeServiceTests
         Department = "Platform",
         HireDate = HireDate
     };
+
+    private sealed class FakeEmployeeWelcomeJobQueue : IEmployeeWelcomeJobQueue
+    {
+        public List<EmployeeWelcomeJob> Jobs { get; } = [];
+
+        public void Enqueue(EmployeeWelcomeJob job) => Jobs.Add(job);
+    }
 
     private sealed class FakeEmployeeRepository : IEmployeeRepository
     {

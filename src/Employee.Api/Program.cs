@@ -1,3 +1,4 @@
+using Employee.Api.BackgroundJobs;
 using Employee.Api.Exceptions;
 using Employee.Application.Employees;
 using Employee.Infrastructure.Persistence;
@@ -17,6 +18,10 @@ var connectionString = builder.Configuration.GetConnectionString("EmployeeDataba
 builder.Services.AddDbContext<EmployeeDbContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+builder.Services.AddSingleton<EmployeeWelcomeJobQueue>();
+builder.Services.AddSingleton<IEmployeeWelcomeJobQueue>(
+    services => services.GetRequiredService<EmployeeWelcomeJobQueue>());
+builder.Services.AddHostedService<EmployeeWelcomeJobWorker>();
 
 var app = builder.Build();
 
